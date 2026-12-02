@@ -2,39 +2,42 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\CatalogAttributeFilterHidden\Plugin\LayeredNavigation\Block;
-
-use Magento\CatalogSearch\Model\Layer\Filter\Attribute;
-use Magento\Framework\Exception\LocalizedException;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2024 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+namespace Infrangible\CatalogAttributeFilterHidden\Plugin\LayeredNavigation\Block;
+
+use Infrangible\CatalogAttributeFilterHidden\Model\HiddenFilter;
+
+/**
+ * Leaves the filters of hidden attributes out of layered navigation. If only hidden filters are left, Magento does not
+ * show the block.
  */
 class Navigation
 {
-    /** @noinspection PhpUnusedParameterInspection */
+    /**
+     * @param HiddenFilter $hiddenFilter
+     */
+    public function __construct(protected HiddenFilter $hiddenFilter)
+    {
+    }
+
+    /**
+     * Removes the filters of hidden attributes.
+     *
+     * @param \Magento\LayeredNavigation\Block\Navigation $subject
+     * @param array $result
+     *
+     * @return array
+     * @noinspection PhpUnusedParameterInspection
+     * @phpstan-param array<int|string, mixed> $result
+     * @phpstan-return list<mixed>
+     */
     public function afterGetFilters(\Magento\LayeredNavigation\Block\Navigation $subject, array $result): array
     {
-        $filters = [];
-
-        foreach ($result as $filter) {
-            if ($filter instanceof Attribute) {
-                try {
-                    $attribute = $filter->getAttributeModel();
-
-                    if ($attribute->getIsFilterable() != 3) {
-                        $filters[] = $filter;
-                    }
-                } catch (LocalizedException $exception) {
-                    $filters[] = $filter;
-                }
-            } else {
-                $filters[] = $filter;
-            }
-        }
-
-        return $filters;
+        return $this->hiddenFilter->removeHidden($result);
     }
 }

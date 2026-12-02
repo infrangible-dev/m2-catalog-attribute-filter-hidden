@@ -2,43 +2,42 @@
 
 declare(strict_types=1);
 
-namespace Infrangible\CatalogAttributeFilterHidden\Plugin\Catalog\Model\Layer;
-
-use Magento\Catalog\Model\Layer\Filter\Item;
-use Magento\CatalogSearch\Model\Layer\Filter\Attribute;
-use Magento\Framework\Exception\LocalizedException;
-
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2024 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+namespace Infrangible\CatalogAttributeFilterHidden\Plugin\Catalog\Model\Layer;
+
+use Infrangible\CatalogAttributeFilterHidden\Model\HiddenFilter;
+
+/**
+ * Leaves the active filters of hidden attributes out of "Now Shopping by", also of its "Clear All" link: the products
+ * stay filtered.
  */
 class State
 {
-    /** @noinspection PhpUnusedParameterInspection */
+    /**
+     * @param HiddenFilter $hiddenFilter
+     */
+    public function __construct(protected HiddenFilter $hiddenFilter)
+    {
+    }
+
+    /**
+     * Removes the active filters of hidden attributes.
+     *
+     * @param \Magento\Catalog\Model\Layer\State $subject
+     * @param array $result
+     *
+     * @return array
+     * @noinspection PhpUnusedParameterInspection
+     * @phpstan-param array<int|string, mixed> $result
+     * @phpstan-return list<mixed>
+     */
     public function afterGetFilters(\Magento\Catalog\Model\Layer\State $subject, array $result): array
     {
-        $filters = [];
-
-        /** @var Item $item */
-        foreach ($result as $item) {
-            try {
-                $filter = $item->getFilter();
-
-                if ($filter instanceof Attribute) {
-                    $attribute = $filter->getAttributeModel();
-
-                    if ($attribute->getIsFilterable() != 3) {
-                        $filters[] = $item;
-                    }
-                } else {
-                    $filters[] = $item;
-                }
-            } catch (LocalizedException $exception) {
-                $filters[] = $item;
-            }
-        }
-
-        return $filters;
+        return $this->hiddenFilter->removeHiddenItems($result);
     }
 }

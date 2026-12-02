@@ -2,7 +2,7 @@
     "name": "infrangible/m2-catalog-attribute-filter-hidden",
     "description": "Adds a \"Filterable (hidden)\" option for product attributes: products can be filtered by the attribute through links, while the filter stays invisible in layered navigation.",
     "type": "magento2-module",
-    "version": "1.2.1",
+    "version": "2.0.0",
     "license": "MIT",
     "keywords": [
         "Magento",
@@ -14,7 +14,7 @@
         "filter by attribute without showing the filter",
         "invisible attribute filter"
     ],
-    "homepage": "https://github.com/infrangible-dev/m2-catalog-attribute-filter-hidden",
+    "homepage": "https://www.infrangible.dev/modules/catalog-attribute-filter-hidden",
     "authors": [
         {
             "name": "Andreas Knollmann",
@@ -24,9 +24,18 @@
         }
     ],
     "require": {
-        "php": ">=7.1",
-        "magento/framework": "~102.0.0|~103.0.0",
-        "infrangible/m2-foundation": "~2.2.0"
+        "php": ">=8.1",
+        "fewedev/base": "~2.4.3",
+        "infrangible/m2-foundation": "~3.0.2",
+        "magento/framework": "~103.0.6",
+        "magento/module-backend": "~102.0.6",
+        "magento/module-catalog": "~104.0.6",
+        "magento/module-catalog-search": "~102.0.6",
+        "magento/module-eav": "~102.1.6",
+        "magento/module-layered-navigation": "~100.4.6"
+    },
+    "require-dev": {
+        "infrangible/phpstan-magento": "~1.2.0"
     },
     "autoload": {
         "files": [
